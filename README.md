@@ -53,8 +53,7 @@ Lifecycles: `bootstrap` does nothing and resolves; `mount` calls `run(rootCompon
 function (it rejects if `run` throws); `unmount` calls that dispose function once and forgets it. TypeScript types are
 included (`types/single-spa-cycle.d.ts`).
 
-Note that Cycle drivers such as the DOM driver are disposed on `unmount`; if the application can be mounted again,
-create the drivers again for each mount (for example by building a new `singleSpaCycle` per mount or by wrapping `run`).
+`mount` calls `run` again each time, so an application can be mounted again after an `unmount` (the child example does this in its tests).
 
 ## Scripts
 
