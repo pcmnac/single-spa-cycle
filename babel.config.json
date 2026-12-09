@@ -1,0 +1,20 @@
+{
+  "env": {
+    "es": {
+      "presets": [
+        [
+          "@babel/preset-env",
+          { "modules": false, "targets": { "esmodules": true } }
+        ]
+      ]
+    },
+    "cjs": {
+      "presets": [
+        [
+          "@babel/preset-env",
+          { "modules": "commonjs", "targets": { "esmodules": true } }
+        ]
+      ]
+    }
+  }
+}
