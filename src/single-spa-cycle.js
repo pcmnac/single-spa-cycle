@@ -1,57 +1,52 @@
-const defaultOpts = {
-	// required opts
-	run: null,
-	drivers: null,
-	rootComponent: null,
-}
-
+/**
+ * Builds the single-spa lifecycle functions (`bootstrap`, `mount`, `unmount`) for a Cycle.js application.
+ *
+ * @param {{ run: Function, drivers: object, rootComponent: Function }} userOpts
+ *   `run` is Cycle's `run(main, drivers)` (it returns a dispose function), `drivers` the Cycle drivers
+ *   and `rootComponent` the Cycle `main` function.
+ */
 export default function singleSpaCycle(userOpts) {
-	if (typeof userOpts !== 'object') {
-		throw new Error(`single-spa-cycle requires a configuration object`);
-	}
+  if (typeof userOpts !== 'object' || userOpts === null) {
+    throw new Error('single-spa-cycle requires a configuration object');
+  }
 
-	const opts = {
-		...defaultOpts,
-		...userOpts,
-	};
+  const { run, drivers, rootComponent } = userOpts;
 
-	if (!opts.run) {
-		throw new Error(`single-spa-cycle must be passed opts.run function`);
-	}
+  if (!run) {
+    throw new Error('single-spa-cycle must be passed opts.run function');
+  }
 
+  if (!drivers) {
+    throw new Error('single-spa-cycle must be passed opts.drivers');
+  }
 
-	if (!opts.drivers) {
-		throw new Error(`single-spa-cycle must be passed opts.drivers`);
-	}
+  if (!rootComponent) {
+    throw new Error('single-spa-cycle must be passed opts.rootComponent');
+  }
 
-	if (!opts.rootComponent) {
-		throw new Error(`single-spa-cycle must be passed opts.rootComponent`);
-	}
-	
-	return {
-		bootstrap: bootstrap.bind(null, opts),
-		mount: mount.bind(null, opts),
-		unmount: unmount.bind(null, opts),
-	};
-}
+  // Set by `mount`, cleared by `unmount`.
+  let dispose = null;
 
-function bootstrap(opts) {
-	return Promise.resolve();
-}
+  return {
+    bootstrap() {
+      return Promise.resolve();
+    },
 
-function mount(opts) {
-	return new Promise((resolve, reject) => {
-		opts.dispose = opts.run(opts.rootComponent, opts.drivers);
-		resolve();
-	});
-}
+    mount() {
+      return new Promise((resolve) => {
+        dispose = run(rootComponent, drivers);
+        resolve();
+      });
+    },
 
-function unmount(opts) {
-	return new Promise((resolve, reject) => {
-		if (opts.dispose) {
-			opts.dispose();
-			opts.dispose = null;
-		}
-		resolve();
-	});
+    unmount() {
+      return new Promise((resolve) => {
+        if (dispose) {
+          dispose();
+          dispose = null;
+        }
+        resolve();
+      });
+    },
+  };
 }
