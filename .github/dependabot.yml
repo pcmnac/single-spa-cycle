@@ -17,6 +17,10 @@ updates:
       default-days: 3
       semver-major-days: 7
     groups:
+      eslint:
+        patterns:
+          - 'eslint'
+          - '@eslint/js'
       minor-and-patch:
         update-types:
           - 'minor'
