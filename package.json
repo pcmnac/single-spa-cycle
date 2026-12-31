@@ -57,7 +57,7 @@
   },
   "packageManager": "npm@11.20.0",
   "devDependencies": {
-    "@babel/cli": "8.1.5",
+    "@babel/cli": "8.1.8",
     "@babel/core": "8.1.5",
     "@babel/preset-env": "8.1.5",
     "@cycle/run": "5.7.0",
